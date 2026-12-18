@@ -110,7 +110,7 @@ export default function AIChat({ onCaseReady, className }: AIChatProps) {
         if (userText.toLowerCase() === 'done' || userText === 'None') {
           setStage('ready');
           setTimeout(() => {
-            addAI("Thank you. I've built the clinical case. Ready to run the differential diagnosis engine?", ['🔬 Run Analysis', 'Add more details']);
+            addAI("Thank you. I've built the clinical case. Ready to run the differential diagnosis engine?", ['Run Analysis', 'Add more details']);
           }, 400);
         } else {
           setCaseData(d => ({ ...d, risks: [...d.risks, userText] }));
@@ -118,7 +118,7 @@ export default function AIChat({ onCaseReady, className }: AIChatProps) {
         }
         break;
       case 'ready':
-        if (userText === '🔬 Run Analysis' || userText.toLowerCase().includes('run') || userText.toLowerCase().includes('analys')) {
+        if (userText === 'Run Analysis' || userText.toLowerCase().includes('run') || userText.toLowerCase().includes('analys')) {
           buildAndSubmit();
         } else {
           setStage('vitals');
@@ -163,37 +163,37 @@ export default function AIChat({ onCaseReady, className }: AIChatProps) {
   }, [addAI, addUser, onCaseReady]);
 
   return (
-    <div className={`flex flex-col h-full bg-[#070e1a]/50 rounded-xl border border-white/[0.06] ${className || ''}`}>
+    <div className={`flex flex-col h-full bg-white rounded-xl border border-rule ${className || ''}`}>
       {/* Header */}
-      <div className="px-4 py-3 border-b border-white/[0.06] flex items-center gap-2">
-        <div className="w-7 h-7 rounded-lg bg-emerald-500/15 flex items-center justify-center">
-          <svg className="w-4 h-4 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+      <div className="px-4 py-3 border-b border-rule flex items-center gap-2">
+        <div className="w-7 h-7 rounded-lg bg-teal/10 flex items-center justify-center">
+          <svg className="w-4 h-4 text-teal" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
           </svg>
         </div>
         <div>
-          <div className="text-xs font-semibold text-white/90">ClinReason AI</div>
-          <div className="text-[10px] text-white/40">Guided Clinical Assessment</div>
+          <div className="text-xs font-semibold text-ink">ClinReason AI</div>
+          <div className="text-[10px] text-warm-gray">Guided Clinical Assessment</div>
         </div>
         <button onClick={() => { setMessages([{ role:'ai', text:"Hello, I'm ClinReason AI. I'll guide you through a clinical assessment. What is the patient's main complaint today?", options: SYMPTOM_CHIPS.slice(0,9) }]); setStage('complaint'); setCaseData({age:'',sex:'',complaint:'',duration:'',severity:'',radiation:'',vitals:'',history:[],meds:[],allergies:'',risks:[]}); }}
-          className="ml-auto text-[10px] text-white/30 hover:text-white/60 px-2 py-1 rounded border border-white/5 hover:border-white/10 transition-all">
+          className="ml-auto text-[10px] text-warm-gray hover:text-ink px-2 py-1 rounded border border-rule hover:border-ink/20 transition-all">
           Reset
         </button>
       </div>
 
       {/* Quick age/sex bar */}
-      <div className="px-4 py-2 border-b border-white/[0.04] flex items-center gap-2 text-[11px]">
+      <div className="px-4 py-2 border-b border-rule/50 flex items-center gap-2 text-[11px]">
         <input type="number" placeholder="Age" value={caseData.age} onChange={e => setCaseData(d => ({...d, age: e.target.value}))}
-          className="w-14 bg-white/[0.04] border border-white/[0.08] rounded px-2 py-1 text-white/80 outline-none focus:border-emerald-500/30" />
+          className="w-14 bg-cream border border-rule rounded px-2 py-1 text-ink/80 outline-none focus:border-teal/40" />
         <select value={caseData.sex} onChange={e => setCaseData(d => ({...d, sex: e.target.value}))}
-          className="bg-white/[0.04] border border-white/[0.08] rounded px-2 py-1 text-white/80 outline-none focus:border-emerald-500/30">
+          className="bg-cream border border-rule rounded px-2 py-1 text-ink/80 outline-none focus:border-teal/40">
           <option value="">Sex</option>
           <option value="male">Male</option>
           <option value="female">Female</option>
         </select>
-        <span className="text-white/20 ml-auto">or</span>
+        <span className="text-warm-gray ml-auto">or</span>
         <button onClick={() => { const t = prompt('Paste full clinical case:'); if(t) handlePaste(t); }}
-          className="text-emerald-400/70 hover:text-emerald-400 px-2 py-1 rounded border border-emerald-500/20 hover:border-emerald-500/30 transition-all">
+          className="text-teal hover:text-teal-light px-2 py-1 rounded border border-teal/20 hover:border-teal/40 transition-all">
           Paste Full Case
         </button>
       </div>
@@ -204,15 +204,15 @@ export default function AIChat({ onCaseReady, className }: AIChatProps) {
           <div key={i} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
             <div className={`max-w-[85%] ${
               msg.role === 'ai'
-                ? 'bg-white/[0.04] border border-white/[0.06] rounded-xl rounded-tl-sm'
-                : 'bg-emerald-500/15 border border-emerald-500/20 rounded-xl rounded-tr-sm'
+                ? 'bg-cream border border-rule rounded-xl rounded-tl-sm'
+                : 'bg-teal/10 border border-teal/20 rounded-xl rounded-tr-sm'
             } px-3 py-2`}>
-              <p className="text-[12px] leading-relaxed text-white/80">{msg.text}</p>
+              <p className="text-[12px] leading-relaxed text-ink/80">{msg.text}</p>
               {msg.options && (
                 <div className="mt-2 flex flex-wrap gap-1.5">
                   {msg.options.map(opt => (
                     <button key={opt} onClick={() => handleChip(opt)}
-                      className="px-2.5 py-1 rounded-full bg-white/[0.06] border border-white/[0.08] text-[10px] text-white/60 hover:text-white hover:bg-white/[0.1] hover:border-white/15 transition-all">
+                      className="px-2.5 py-1 rounded-full bg-white border border-rule text-[10px] text-ink/60 hover:text-teal hover:bg-teal/5 hover:border-teal/20 transition-all">
                       {opt}
                     </button>
                   ))}
@@ -225,14 +225,14 @@ export default function AIChat({ onCaseReady, className }: AIChatProps) {
       </div>
 
       {/* Input */}
-      <div className="px-4 py-3 border-t border-white/[0.06]">
+      <div className="px-4 py-3 border-t border-rule">
         <div className="flex gap-2">
           <input ref={inputRef} value={input} onChange={e => setInput(e.target.value)}
             onKeyDown={e => { if (e.key === 'Enter') handleSend(); }}
             placeholder="Type your response..."
-            className="flex-1 bg-white/[0.04] border border-white/[0.08] rounded-lg px-3 py-2 text-xs text-white/80 outline-none focus:border-emerald-500/30 placeholder:text-white/25" />
+            className="flex-1 bg-cream border border-rule rounded-lg px-3 py-2 text-xs text-ink/80 outline-none focus:border-teal/40 placeholder:text-warm-gray" />
           <button onClick={handleSend}
-            className="px-4 py-2 bg-emerald-500/80 hover:bg-emerald-500 rounded-lg text-xs font-medium text-white transition-all">
+            className="px-4 py-2 bg-teal hover:bg-teal-light rounded-lg text-xs font-medium text-white transition-all">
             Send
           </button>
         </div>

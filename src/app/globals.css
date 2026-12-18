@@ -2,32 +2,45 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ─── Design Tokens (cream / teal editorial) ─── */
 :root {
-  --bg-deep: #060a13;
-  --bg-base: #0a0f1e;
-  --bg-surface: #111827;
-  --bg-raised: #1a2236;
-  --accent: #10b981;
-  --accent-light: #34d399;
-  --danger: #ef4444;
-  --warning: #f59e0b;
-  --info: #3b82f6;
+  --paper: #F5F0EB;
+  --ink: #1A1A18;
+  --teal: #1A5653;
+  --teal-light: #2D8A86;
+  --red: #D94F3B;
+  --cream: #FAF6F1;
+  --warm-gray: #9B958D;
+  --rule: rgba(26, 26, 24, 0.12);
 }
 
 body {
-  font-family: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
-  background: var(--bg-deep);
-  background-image:
-    radial-gradient(ellipse at 15% 0%, rgba(16,185,129,0.04) 0%, transparent 55%),
-    radial-gradient(ellipse at 85% 100%, rgba(59,130,246,0.03) 0%, transparent 55%);
+  font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
 }
 
+/* ─── Scrollbar (editorial) ─── */
 ::-webkit-scrollbar { width: 5px; height: 5px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.08); border-radius: 3px; }
-::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.15); }
-::selection { background-color: rgba(16,185,129,0.3); }
+::-webkit-scrollbar-thumb { background: rgba(26, 26, 24, 0.15); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(26, 26, 24, 0.3); }
+::selection { background-color: rgba(26, 86, 83, 0.2); }
 textarea::placeholder { line-height: 1.6; }
+
+/* ─── Paper texture overlay ─── */
+body::before {
+  content: '';
+  position: fixed;
+  top: 0; left: 0; width: 100%; height: 100%;
+  pointer-events: none;
+  z-index: 9999;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 256px 256px;
+}
 
 /* ─── Animations ─── */
 @keyframes fadeInUp {
@@ -43,8 +56,8 @@ textarea::placeholder { line-height: 1.6; }
   to { opacity: 1; transform: translateX(0); }
 }
 @keyframes pulseGlow {
-  0%,100% { box-shadow: 0 0 0 0 rgba(16,185,129,0.15); }
-  50% { box-shadow: 0 0 24px 6px rgba(16,185,129,0.1); }
+  0%,100% { box-shadow: 0 0 0 0 rgba(26, 86, 83, 0.15); }
+  50% { box-shadow: 0 0 24px 6px rgba(26, 86, 83, 0.1); }
 }
 @keyframes shimmer {
   0% { background-position: -200% 0; }
@@ -68,6 +81,22 @@ textarea::placeholder { line-height: 1.6; }
 @keyframes expandBar {
   from { width: 0%; }
 }
+@keyframes pulseDot {
+  0%,100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.5; transform: scale(1.3); }
+}
+@keyframes marquee {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+@keyframes drawPath {
+  to { stroke-dashoffset: 0; }
+}
+@keyframes ringPulse {
+  0% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.4); opacity: 0.3; }
+  100% { transform: scale(1); opacity: 1; }
+}
 
 .animate-fade-in-up { animation: fadeInUp 0.45s ease-out both; }
 .animate-fade-in { animation: fadeIn 0.3s ease-out both; }
@@ -77,29 +106,29 @@ textarea::placeholder { line-height: 1.6; }
 .animate-breathe { animation: breathe 2s ease-in-out infinite; }
 
 .shimmer-bg {
-  background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.04) 50%, transparent 100%);
+  background: linear-gradient(90deg, transparent 0%, rgba(26, 86, 83, 0.06) 50%, transparent 100%);
   background-size: 200% 100%;
   animation: shimmer 2.5s infinite;
 }
 
-/* ─── Glass ─── */
-.glass {
-  background: rgba(17,24,39,0.5);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255,255,255,0.06);
-}
-
-/* ─── Panel ─── */
+/* ─── Panel (editorial) ─── */
 .panel {
-  background: rgba(17,24,39,0.4);
-  border: 1px solid rgba(255,255,255,0.06);
+  background: #fff;
+  border: 1px solid var(--rule);
   border-radius: 16px;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 .panel:hover {
-  border-color: rgba(255,255,255,0.1);
-  box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+  border-color: rgba(26, 26, 24, 0.2);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.06);
+}
+
+/* ─── Glass (light editorial) ─── */
+.glass {
+  background: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--rule);
 }
 
 /* ─── Gradient borders ─── */
@@ -112,7 +141,7 @@ textarea::placeholder { line-height: 1.6; }
   inset: -1px;
   border-radius: inherit;
   padding: 1px;
-  background: linear-gradient(135deg, rgba(16,185,129,0.25), transparent 40%, transparent 60%, rgba(59,130,246,0.2));
+  background: linear-gradient(135deg, rgba(26, 86, 83, 0.25), transparent 40%, transparent 60%, rgba(217, 79, 59, 0.2));
   -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
@@ -123,32 +152,32 @@ textarea::placeholder { line-height: 1.6; }
 .body-zone {
   cursor: pointer;
   transition: all 0.25s ease;
-  fill: rgba(255,255,255,0.04);
-  stroke: rgba(255,255,255,0.12);
+  fill: rgba(26, 86, 83, 0.04);
+  stroke: rgba(26, 86, 83, 0.15);
   stroke-width: 1.5;
   rx: 4;
 }
 .body-zone:hover {
-  fill: rgba(16,185,129,0.15);
-  stroke: rgba(16,185,129,0.6);
-  filter: drop-shadow(0 0 8px rgba(16,185,129,0.2));
+  fill: rgba(26, 86, 83, 0.12);
+  stroke: rgba(26, 86, 83, 0.5);
+  filter: drop-shadow(0 0 8px rgba(26, 86, 83, 0.15));
 }
 .body-zone.active {
-  fill: rgba(16,185,129,0.25);
-  stroke: #10b981;
+  fill: rgba(26, 86, 83, 0.2);
+  stroke: var(--teal);
   stroke-width: 2;
-  filter: drop-shadow(0 0 12px rgba(16,185,129,0.3));
+  filter: drop-shadow(0 0 12px rgba(26, 86, 83, 0.25));
 }
 
 /* ─── Ring gauge ─── */
-.ring-track { fill: none; stroke: rgba(255,255,255,0.06); stroke-width: 4; }
+.ring-track { fill: none; stroke: var(--rule); stroke-width: 4; }
 .ring-value { fill: none; stroke-width: 4; stroke-linecap: round; transform: rotate(-90deg); transform-origin: center; transition: stroke-dashoffset 1s ease; }
 
 /* ─── Stat card accents ─── */
-.stat-emerald { border-top: 2px solid rgba(16,185,129,0.6); }
-.stat-blue { border-top: 2px solid rgba(59,130,246,0.6); }
-.stat-amber { border-top: 2px solid rgba(245,158,11,0.6); }
-.stat-red { border-top: 2px solid rgba(239,68,68,0.6); }
+.stat-teal { border-top: 2px solid var(--teal); }
+.stat-red { border-top: 2px solid var(--red); }
+.stat-amber { border-top: 2px solid #D97706; }
+.stat-warm { border-top: 2px solid var(--warm-gray); }
 
 /* ─── Button glow ─── */
 .btn-glow {
@@ -159,26 +188,68 @@ textarea::placeholder { line-height: 1.6; }
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(135deg, rgba(255,255,255,0.12) 0%, transparent 50%);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.15) 0%, transparent 50%);
   opacity: 0;
   transition: opacity 0.3s;
 }
 .btn-glow:hover::after { opacity: 1; }
+
+/* ─── Severity badges ─── */
+.severity-critical { background: rgba(217, 79, 59, 0.1); color: var(--red); }
+.severity-moderate { background: rgba(245, 158, 11, 0.1); color: #D97706; }
+.severity-mild { background: rgba(26, 86, 83, 0.08); color: var(--teal); }
 
 /* ─── Confidence bar animation ─── */
 .confidence-bar {
   animation: expandBar 0.8s ease-out both;
 }
 
-/* ─── Custom pipeline connector ─── */
+/* ─── Pipeline connector ─── */
 .pipeline-dot {
   transition: all 0.4s ease;
 }
 .pipeline-dot.active {
-  box-shadow: 0 0 12px rgba(16,185,129,0.4);
+  box-shadow: 0 0 12px rgba(26, 86, 83, 0.4);
+}
+
+/* ─── Reveal animation (for landing) ─── */
+.reveal {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: all 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ─── Dark surface cards (diagnostic mockup, 3D viewer bg) ─── */
+.surface-dark {
+  background: var(--ink);
+  color: #fff;
+  border-radius: 16px;
+}
+
+/* ─── Section label (JetBrains Mono uppercase) ─── */
+.section-label {
+  font-family: var(--font-jetbrains), monospace;
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--warm-gray);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.section-label::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--rule);
 }
 
 @media print {
   body { background: white !important; color: black !important; }
+  body::before { display: none; }
   .no-print { display: none !important; }
 }

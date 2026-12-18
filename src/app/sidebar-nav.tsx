@@ -30,8 +30,8 @@ const BOTTOM_NAV: NavDef[] = [
 
 export function SidebarNav({ activeView, onViewChange }: { activeView: ViewId; onViewChange: (v: ViewId) => void }) {
   return (
-    <aside className="w-[60px] shrink-0 bg-[#04070e] border-r border-white/[0.04] flex flex-col items-center py-5 gap-1.5 no-print">
-      <button className="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center mb-6 shadow-lg shadow-emerald-500/20 cursor-pointer"
+    <aside className="w-[60px] shrink-0 bg-white border-r border-rule flex flex-col items-center py-5 gap-1.5 no-print">
+      <button className="w-9 h-9 rounded-xl bg-teal flex items-center justify-center mb-6 shadow-lg shadow-teal/20 cursor-pointer"
         onClick={() => onViewChange('dashboard')}>
         <Activity className="w-[18px] h-[18px] text-white" strokeWidth={2.5} />
       </button>
@@ -43,10 +43,10 @@ export function SidebarNav({ activeView, onViewChange }: { activeView: ViewId; o
         return (
           <button key={item.view} title={item.label} onClick={() => onViewChange(item.view)}
             className={`w-9 h-9 rounded-xl flex items-center justify-center transition-all relative cursor-pointer ${
-              active ? 'bg-emerald-500/10 text-emerald-400' : 'text-slate-600 hover:text-slate-400 hover:bg-white/[0.03]'
+              active ? 'bg-teal/10 text-teal' : 'text-warm-gray hover:text-ink/60 hover:bg-ink/[0.03]'
             }`}>
             <Icon className="w-[18px] h-[18px]" strokeWidth={1.5} />
-            {active && <div className="absolute left-0 top-1/2 -translate-y-1/2 w-[2px] h-4 bg-emerald-400 rounded-r" />}
+            {active && <div className="absolute left-0 top-1/2 -translate-y-1/2 w-[2px] h-4 bg-teal rounded-r" />}
           </button>
         );
       })}
@@ -59,10 +59,10 @@ export function SidebarNav({ activeView, onViewChange }: { activeView: ViewId; o
           return (
             <button key={item.view} title={item.label} onClick={() => onViewChange(item.view)}
               className={`w-9 h-9 rounded-xl flex items-center justify-center transition-all relative cursor-pointer ${
-                active ? 'bg-emerald-500/10 text-emerald-400' : 'text-slate-600 hover:text-slate-400 hover:bg-white/[0.03]'
+                active ? 'bg-teal/10 text-teal' : 'text-warm-gray hover:text-ink/60 hover:bg-ink/[0.03]'
               }`}>
               <Icon className="w-[18px] h-[18px]" strokeWidth={1.5} />
-              {active && <div className="absolute left-0 top-1/2 -translate-y-1/2 w-[2px] h-4 bg-emerald-400 rounded-r" />}
+              {active && <div className="absolute left-0 top-1/2 -translate-y-1/2 w-[2px] h-4 bg-teal rounded-r" />}
             </button>
           );
         })}
