@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ClinReason — Clinical Intelligence</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700;1,900&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@300;400;500&display=swap');
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --paper: #F5F0EB;
+  --ink: #1A1A18;
+  --teal: #1A5653;
+  --teal-light: #2D8A86;
+  --red: #D94F3B;
+  --cream: #FAF6F1;
+  --warm-gray: #9B958D;
+  --rule: rgba(26,26,24,0.12);
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: 'Inter', sans-serif;
+  font-weight: 400;
+  line-height: 1.6;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  top: 0; left: 0; width: 100%; height: 100%;
+  pointer-events: none;
+  z-index: 9999;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 256px 256px;
+}
+
+.cursor-glow {
+  position: fixed;
+  width: 400px; height: 400px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(26,86,83,0.06) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: 1;
+  transform: translate(-50%, -50%);
+  transition: opacity 0.3s;
+}
+
+nav {
+  position: fixed; top: 0; left: 0; width: 100%; z-index: 100;
+  padding: 24px 48px;
+  display: flex; justify-content: space-between; align-items: center;
+  mix-blend-mode: difference;
+}
+
+nav .logo {
+  font-family: 'Playfair Display', serif;
+  font-weight: 900; font-size: 20px;
+  letter-spacing: -0.02em; color: #fff; text-transform: uppercase;
+}
+
+nav .logo span {
+  font-weight: 400; font-style: italic; text-transform: none;
+  margin-left: 4px; font-size: 14px; opacity: 0.6;
+}
+
+nav .nav-links { display: flex; gap: 32px; list-style: none; }
+
+nav .nav-links a {
+  color: #fff; text-decoration: none; font-size: 13px; font-weight: 500;
+  letter-spacing: 0.08em; text-transform: uppercase; position: relative;
+}
+
+nav .nav-links a::after {
+  content: ''; position: absolute; bottom: -4px; left: 0;
+  width: 0; height: 1px; background: #fff;
+  transition: width 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+nav .nav-links a:hover::after { width: 100%; }
+
+.hero {
+  min-height: 100vh; padding: 160px 48px 80px;
+  position: relative; display: flex; flex-direction: column; justify-content: flex-end;
+}
+
+.hero-eyebrow {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px; font-weight: 500;
+  letter-spacing: 0.15em; text-transform: uppercase;
+  color: var(--teal); margin-bottom: 32px;
+  display: flex; align-items: center; gap: 12px;
+}
+
+.hero-eyebrow::before { content: ''; width: 40px; height: 1px; background: var(--teal); }
+
+.hero-title {
+  font-family: 'Playfair Display', serif;
+  font-weight: 900; font-size: clamp(72px, 11vw, 160px);
+  line-height: 0.88; letter-spacing: -0.03em;
+  color: var(--ink); max-width: 1100px; margin-bottom: 48px;
+}
+
+.hero-title .italic-word { font-style: italic; font-weight: 400; color: var(--teal); }
+.hero-title .outline-word { -webkit-text-stroke: 2px var(--ink); color: transparent; }
+
+.hero-bottom {
+  display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 48px;
+  align-items: end; border-top: 1px solid var(--rule); padding-top: 32px;
+}
+
+.hero-desc { font-size: 16px; line-height: 1.7; color: var(--warm-gray); max-width: 380px; }
+
+.hero-stat { text-align: center; }
+
+.hero-stat .number {
+  font-family: 'Playfair Display', serif;
+  font-size: 64px; font-weight: 900; line-height: 1; color: var(--ink);
+}
+
+.hero-stat .label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--warm-gray); margin-top: 8px;
+}
+
+.hero-cta-area { text-align: right; }
+
+.hero-cta {
+  display: inline-flex; align-items: center; gap: 12px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--ink); text-decoration: none;
+  padding: 16px 0; border-bottom: 1px solid var(--ink);
+  transition: all 0.4s ease;
+}
+
+.hero-cta:hover { color: var(--teal); border-color: var(--teal); gap: 20px; }
+.hero-cta svg { transition: transform 0.4s ease; }
+.hero-cta:hover svg { transform: translateX(4px); }
+
+.hero-anatomy {
+  position: absolute; top: 50%; right: 80px;
+  transform: translateY(-50%); width: 440px; height: 580px; opacity: 0.08;
+}
+
+.hero-anatomy svg { width: 100%; height: 100%; }
+
+.hero-anatomy svg path {
+  stroke: var(--ink); stroke-width: 0.5; fill: none;
+  stroke-dasharray: 2000; stroke-dashoffset: 2000;
+  animation: drawPath 8s ease forwards;
+}
+
+@keyframes drawPath { to { stroke-dashoffset: 0; } }
+
+.marquee-strip {
+  padding: 24px 0;
+  border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule);
+  overflow: hidden;
+}
+
+.marquee-track {
+  display: flex; gap: 64px;
+  animation: marquee 30s linear infinite; width: max-content;
+}
+
+.marquee-item {
+  font-family: 'Playfair Display', serif; font-size: 18px; font-style: italic;
+  color: var(--warm-gray); white-space: nowrap;
+  display: flex; align-items: center; gap: 20px;
+}
+
+.marquee-item .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--red); flex-shrink: 0; }
+
+@keyframes marquee { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+
+.editorial-section { padding: 120px 48px; position: relative; }
+
+.section-label {
+  font-family: 'JetBrains Mono', monospace; font-size: 10px;
+  letter-spacing: 0.2em; text-transform: uppercase;
+  color: var(--warm-gray); margin-bottom: 64px;
+  display: flex; align-items: center; gap: 16px;
+}
+
+.section-label::after { content: ''; flex: 1; height: 1px; background: var(--rule); }
+
+.section-number {
+  font-family: 'Playfair Display', serif; font-size: 200px; font-weight: 900;
+  line-height: 1; color: transparent; -webkit-text-stroke: 1px var(--rule);
+  position: absolute; top: 60px; right: 48px; pointer-events: none; user-select: none;
+}
+
+.split-block {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 0;
+  margin-bottom: 160px; position: relative;
+}
+
+.split-block .text-col { padding: 80px 64px 80px 0; border-right: 1px solid var(--rule); }
+.split-block .visual-col { padding: 80px 0 80px 64px; display: flex; align-items: center; justify-content: center; }
+
+.split-block h2 {
+  font-family: 'Playfair Display', serif; font-size: clamp(36px, 4vw, 56px);
+  font-weight: 900; line-height: 1.05; letter-spacing: -0.02em; margin-bottom: 32px;
+}
+
+.split-block h2 em { font-style: italic; font-weight: 400; color: var(--teal); }
+
+.split-block .body-text { font-size: 16px; line-height: 1.8; color: #5C5751; max-width: 480px; margin-bottom: 40px; }
+
+.diag-mockup {
+  width: 100%; max-width: 480px; background: var(--ink);
+  border-radius: 16px; padding: 32px; position: relative;
+  transform: rotate(-2deg);
+  box-shadow: 0 40px 80px rgba(0,0,0,0.15), 0 16px 32px rgba(0,0,0,0.1);
+  transition: transform 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+.diag-mockup:hover { transform: rotate(0deg) scale(1.02); }
+
+.diag-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 24px; padding-bottom: 16px;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+
+.diag-header .title {
+  font-family: 'JetBrains Mono', monospace; font-size: 11px;
+  color: rgba(255,255,255,0.4); letter-spacing: 0.1em; text-transform: uppercase;
+}
+
+.diag-header .status {
+  display: flex; align-items: center; gap: 6px;
+  font-family: 'JetBrains Mono', monospace; font-size: 10px; color: #4ADE80;
+}
+
+.diag-header .status::before {
+  content: ''; width: 6px; height: 6px; border-radius: 50%;
+  background: #4ADE80; animation: pulseDot 2s ease infinite;
+}
+
+@keyframes pulseDot { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.5; transform: scale(1.3); } }
+
+.diag-symptom {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 16px; background: rgba(255,255,255,0.04);
+  border-radius: 8px; margin-bottom: 8px;
+  border-left: 3px solid transparent; transition: all 0.3s ease;
+}
+
+.diag-symptom:nth-child(1) { border-color: var(--red); }
+.diag-symptom:nth-child(2) { border-color: #F59E0B; }
+.diag-symptom:nth-child(3) { border-color: var(--teal-light); }
+
+.diag-symptom .sym-name { font-size: 13px; color: rgba(255,255,255,0.85); flex: 1; }
+.diag-symptom .sym-score { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: rgba(255,255,255,0.4); }
+
+.diag-result {
+  margin-top: 20px; padding: 20px;
+  background: rgba(26,86,83,0.2); border: 1px solid rgba(26,86,83,0.3); border-radius: 10px;
+}
+
+.diag-result .res-label {
+  font-family: 'JetBrains Mono', monospace; font-size: 9px;
+  letter-spacing: 0.15em; text-transform: uppercase;
+  color: var(--teal-light); margin-bottom: 8px;
+}
+
+.diag-result .res-value { font-family: 'Playfair Display', serif; font-size: 22px; font-weight: 700; color: #fff; }
+.diag-result .res-conf { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: rgba(255,255,255,0.4); margin-top: 4px; }
+
+.full-bleed-teal {
+  background: var(--teal); color: #fff;
+  padding: 160px 48px; position: relative; overflow: hidden;
+}
+
+.full-bleed-teal::before {
+  content: 'DIAGNOSIS';
+  font-family: 'Playfair Display', serif; font-size: clamp(100px, 15vw, 220px);
+  font-weight: 900; position: absolute; bottom: -40px; left: 48px;
+  color: rgba(255,255,255,0.03); pointer-events: none; line-height: 1;
+}
+
+.teal-grid {
+  display: grid; grid-template-columns: 1fr 1fr 1fr;
+  gap: 1px; background: rgba(255,255,255,0.1); max-width: 1200px;
+}
+
+.teal-card {
+  background: var(--teal); padding: 48px 40px;
+  transition: background 0.4s ease;
+}
+
+.teal-card:hover { background: rgba(255,255,255,0.05); }
+
+.teal-card .card-num {
+  font-family: 'Playfair Display', serif; font-size: 48px;
+  font-weight: 900; color: rgba(255,255,255,0.1); margin-bottom: 24px; line-height: 1;
+}
+
+.teal-card h3 { font-family: 'Playfair Display', serif; font-size: 24px; font-weight: 700; margin-bottom: 16px; line-height: 1.2; }
+.teal-card p { font-size: 14px; line-height: 1.7; color: rgba(255,255,255,0.6); }
+
+.teal-card .card-icon {
+  width: 48px; height: 48px; border: 1px solid rgba(255,255,255,0.15);
+  border-radius: 12px; display: flex; align-items: center; justify-content: center;
+  margin-bottom: 24px; color: rgba(255,255,255,0.7);
+}
+
+.anatomy-section { padding: 160px 48px; position: relative; }
+
+.anatomy-layout { display: grid; grid-template-columns: 1fr 480px; gap: 80px; align-items: start; }
+
+.anatomy-visual {
+  position: sticky; top: 120px;
+  background: var(--cream); border-radius: 24px; padding: 48px;
+  min-height: 560px; display: flex; align-items: center; justify-content: center;
+  overflow: hidden; border: 1px solid var(--rule);
+}
+
+.body-svg-container { position: relative; width: 240px; height: 440px; }
+
+.pulse-ring {
+  position: absolute; width: 24px; height: 24px;
+  border-radius: 50%; border: 2px solid var(--red);
+  animation: ringPulse 2s ease infinite;
+}
+
+.pulse-ring::after {
+  content: ''; position: absolute; top: 50%; left: 50%;
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--red); transform: translate(-50%, -50%);
+}
+
+.pulse-ring.head { top: 8%; left: 45%; animation-delay: 0s; }
+.pulse-ring.chest { top: 30%; left: 48%; animation-delay: 0.5s; }
+.pulse-ring.gut { top: 48%; left: 50%; animation-delay: 1s; }
+.pulse-ring.knee { top: 72%; left: 42%; animation-delay: 1.5s; }
+
+@keyframes ringPulse { 0% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.4); opacity: 0.3; } 100% { transform: scale(1); opacity: 1; } }
+
+.sys-tag {
+  position: absolute;
+  font-family: 'JetBrains Mono', monospace; font-size: 9px;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  background: var(--ink); color: #fff; padding: 4px 10px; border-radius: 4px; white-space: nowrap;
+}
+
+.sys-tag.t1 { top: 6%; right: -20px; }
+.sys-tag.t2 { top: 28%; left: -30px; }
+.sys-tag.t3 { top: 46%; right: -30px; }
+.sys-tag.t4 { top: 70%; left: -20px; }
+
+.anatomy-text-blocks { display: flex; flex-direction: column; gap: 80px; padding-top: 40px; }
+
+.anat-block { opacity: 0; transform: translateY(40px); transition: all 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94); }
+.anat-block.visible { opacity: 1; transform: translateY(0); }
+
+.anat-block .block-tag {
+  font-family: 'JetBrains Mono', monospace; font-size: 10px;
+  letter-spacing: 0.15em; text-transform: uppercase;
+  color: var(--red); margin-bottom: 16px;
+}
+
+.anat-block h3 {
+  font-family: 'Playfair Display', serif; font-size: 32px;
+  font-weight: 700; line-height: 1.15; margin-bottom: 20px;
+}
+
+.anat-block h3 em { font-style: italic; font-weight: 400; color: var(--teal); }
+
+.anat-block p { font-size: 15px; line-height: 1.8; color: #5C5751; }
+
+.metric-row { display: flex; gap: 32px; margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--rule); }
+
+.metric .m-val { font-family: 'Playfair Display', serif; font-size: 36px; font-weight: 900; color: var(--ink); line-height: 1; }
+.metric .m-label { font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.08em; color: var(--warm-gray); margin-top: 6px; }
+
+.drug-section { padding: 0 48px 160px; }
+
+.drug-table-wrap {
+  background: #fff; border-radius: 20px; overflow: hidden;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.04); border: 1px solid var(--rule);
+}
+
+.drug-table-header {
+  padding: 32px 40px; border-bottom: 1px solid var(--rule);
+  display: flex; justify-content: space-between; align-items: center;
+}
+
+.drug-table-header h3 { font-family: 'Playfair Display', serif; font-size: 24px; font-weight: 700; }
+
+.live-badge {
+  display: flex; align-items: center; gap: 8px;
+  font-family: 'JetBrains Mono', monospace; font-size: 10px;
+  letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--teal); padding: 6px 14px;
+  border: 1px solid rgba(26,86,83,0.2); border-radius: 100px;
+}
+
+.live-badge::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--teal); animation: pulseDot 2s ease infinite; }
+
+.drug-table { width: 100%; border-collapse: collapse; }
+
+.drug-table th {
+  font-family: 'JetBrains Mono', monospace; font-size: 10px;
+  letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--warm-gray); padding: 16px 24px; text-align: left;
+  border-bottom: 1px solid var(--rule); font-weight: 500;
+}
+
+.drug-table td { padding: 20px 24px; font-size: 14px; border-bottom: 1px solid rgba(0,0,0,0.04); vertical-align: middle; }
+.drug-table tr { transition: background 0.2s ease; }
+.drug-table tr:hover { background: rgba(26,86,83,0.02); }
+
+.drug-name { font-weight: 600; color: var(--ink); }
+.drug-class { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--warm-gray); }
+
+.severity-badge {
+  display: inline-block; padding: 4px 12px; border-radius: 100px;
+  font-family: 'JetBrains Mono', monospace; font-size: 10px;
+  font-weight: 500; letter-spacing: 0.05em; text-transform: uppercase;
+}
+
+.severity-badge.critical { background: rgba(217,79,59,0.1); color: var(--red); }
+.severity-badge.moderate { background: rgba(245,158,11,0.1); color: #D97706; }
+.severity-badge.low { background: rgba(26,86,83,0.08); color: var(--teal); }
+
+.knowledge-section {
+  padding: 120px 48px 160px; background: var(--cream);
+  border-top: 1px solid var(--rule);
+}
+
+.knowledge-header { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; margin-bottom: 80px; align-items: end; }
+
+.knowledge-header h2 {
+  font-family: 'Playfair Display', serif; font-size: clamp(40px, 5vw, 64px);
+  font-weight: 900; line-height: 1.0; letter-spacing: -0.02em;
+}
+
+.knowledge-header h2 em { font-style: italic; font-weight: 400; color: var(--teal); }
+
+.knowledge-header p { font-size: 16px; line-height: 1.8; color: #5C5751; max-width: 480px; }
+
+.knowledge-strips { display: flex; flex-direction: column; gap: 2px; }
+
+.k-strip {
+  display: grid; grid-template-columns: 200px 1fr 160px 160px;
+  background: #fff; border-radius: 2px; overflow: hidden;
+  transition: all 0.4s ease; cursor: default;
+}
+
+.k-strip:hover { background: var(--ink); color: #fff; transform: scaleX(1.01); }
+.k-strip:hover .k-category { color: rgba(255,255,255,0.5); }
+.k-strip:hover .k-title { color: #fff; }
+.k-strip:hover .k-count { color: rgba(255,255,255,0.4); border-color: rgba(255,255,255,0.1); }
+.k-strip:hover .k-bar-fill { background: var(--teal-light); }
+
+.k-category {
+  font-family: 'JetBrains Mono', monospace; font-size: 10px;
+  letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--warm-gray); padding: 24px; border-right: 1px solid var(--rule);
+  display: flex; align-items: center; transition: color 0.4s ease;
+}
+
+.k-title {
+  font-family: 'Playfair Display', serif; font-size: 18px; font-weight: 700;
+  padding: 24px 32px; display: flex; align-items: center; transition: color 0.4s ease;
+}
+
+.k-count {
+  font-family: 'JetBrains Mono', monospace; font-size: 24px; font-weight: 500;
+  padding: 24px; display: flex; align-items: center; justify-content: center;
+  border-left: 1px solid var(--rule); transition: all 0.4s ease;
+}
+
+.k-bar { padding: 24px; display: flex; align-items: center; border-left: 1px solid var(--rule); }
+.k-bar-track { width: 100%; height: 4px; background: var(--rule); border-radius: 2px; overflow: hidden; }
+.k-bar-fill { height: 100%; background: var(--teal); border-radius: 2px; transition: width 1.5s cubic-bezier(0.25, 0.46, 0.45, 0.94), background 0.4s ease; width: 0; }
+
+.pipeline-section { padding: 160px 48px; position: relative; }
+.pipeline-layout { max-width: 900px; margin: 0 auto; }
+
+.pipeline-header { text-align: center; margin-bottom: 100px; }
+
+.pipeline-header h2 {
+  font-family: 'Playfair Display', serif; font-size: clamp(40px, 5vw, 56px);
+  font-weight: 900; line-height: 1.05; margin-bottom: 20px;
+}
+
+.pipeline-header h2 em { font-style: italic; font-weight: 400; color: var(--teal); }
+
+.pipeline-steps { position: relative; }
+
+.pipeline-steps::before {
+  content: ''; position: absolute; left: 24px; top: 0; bottom: 0;
+  width: 2px; background: linear-gradient(to bottom, var(--teal), var(--red));
+}
+
+.p-step {
+  display: grid; grid-template-columns: 50px 1fr; gap: 40px;
+  margin-bottom: 80px; position: relative;
+  opacity: 0; transform: translateX(-20px);
+  transition: all 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+.p-step.visible { opacity: 1; transform: translateX(0); }
+
+.p-step-dot {
+  width: 50px; height: 50px; border-radius: 50%;
+  background: var(--paper); border: 2px solid var(--teal);
+  display: flex; align-items: center; justify-content: center;
+  position: relative; z-index: 2;
+  font-family: 'Playfair Display', serif; font-size: 18px;
+  font-weight: 900; color: var(--teal);
+}
+
+.p-step-content h4 { font-family: 'Playfair Display', serif; font-size: 24px; font-weight: 700; margin-bottom: 12px; }
+.p-step-content p { font-size: 15px; line-height: 1.8; color: #5C5751; max-width: 600px; }
+
+.step-tag {
+  display: inline-block; font-family: 'JetBrains Mono', monospace;
+  font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--teal); padding: 4px 12px;
+  border: 1px solid rgba(26,86,83,0.2); border-radius: 100px; margin-top: 16px;
+}
+
+.trust-section { padding: 80px 48px; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+.trust-row { display: flex; justify-content: space-between; align-items: center; gap: 48px; }
+
+.trust-label {
+  font-family: 'JetBrains Mono', monospace; font-size: 10px;
+  letter-spacing: 0.15em; text-transform: uppercase;
+  color: var(--warm-gray); flex-shrink: 0;
+}
+
+.trust-logos { display: flex; gap: 48px; align-items: center; }
+
+.trust-logo {
+  font-family: 'Inter', sans-serif; font-size: 16px; font-weight: 600;
+  color: var(--warm-gray); opacity: 0.4; transition: opacity 0.3s ease; cursor: default;
+}
+
+.trust-logo:hover { opacity: 0.8; }
+
+.cta-section { padding: 200px 48px; text-align: center; position: relative; }
+
+.cta-section::before {
+  content: ''; position: absolute; top: 50%; left: 50%;
+  width: 600px; height: 600px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(26,86,83,0.06) 0%, transparent 70%);
+  transform: translate(-50%, -50%); pointer-events: none;
+}
+
+.cta-section h2 {
+  font-family: 'Playfair Display', serif; font-size: clamp(48px, 7vw, 96px);
+  font-weight: 900; line-height: 1.0; letter-spacing: -0.03em; margin-bottom: 32px;
+}
+
+.cta-section h2 em { font-style: italic; font-weight: 400; color: var(--teal); }
+
+.cta-desc { font-size: 18px; line-height: 1.7; color: var(--warm-gray); max-width: 540px; margin: 0 auto 48px; }
+
+.cta-btn {
+  display: inline-flex; align-items: center; gap: 12px;
+  background: var(--ink); color: #fff;
+  padding: 20px 40px; border-radius: 100px;
+  font-family: 'JetBrains Mono', monospace; font-size: 12px;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  text-decoration: none; transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  position: relative; overflow: hidden;
+}
+
+.cta-btn::before {
+  content: ''; position: absolute; top: 0; left: -100%;
+  width: 100%; height: 100%; background: var(--teal);
+  transition: left 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94); z-index: 0;
+}
+
+.cta-btn:hover::before { left: 0; }
+.cta-btn span, .cta-btn svg { position: relative; z-index: 1; }
+
+.cta-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 20px 40px rgba(26,86,83,0.3);
+}
+
+footer {
+  padding: 48px; border-top: 1px solid var(--rule);
+  display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 48px; align-items: center;
+}
+
+.footer-brand { font-family: 'Playfair Display', serif; font-size: 18px; font-weight: 900; letter-spacing: -0.02em; }
+.footer-brand span { font-weight: 400; font-style: italic; font-size: 13px; display: block; color: var(--warm-gray); margin-top: 4px; }
+
+.footer-center { text-align: center; }
+
+.footer-center a {
+  font-family: 'JetBrains Mono', monospace; font-size: 11px;
+  letter-spacing: 0.08em; color: var(--warm-gray);
+  text-decoration: none; margin: 0 16px; transition: color 0.3s ease;
+}
+
+.footer-center a:hover { color: var(--ink); }
+
+.footer-right {
+  text-align: right; font-family: 'JetBrains Mono', monospace;
+  font-size: 11px; color: var(--warm-gray);
+}
+
+.reveal { opacity: 0; transform: translateY(30px); transition: all 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94); }
+.reveal.visible { opacity: 1; transform: translateY(0); }
+
+@media (max-width: 900px) {
+  nav { padding: 16px 24px; }
+  .hero { padding: 120px 24px 60px; }
+  .hero-title { font-size: 48px; }
+  .hero-bottom { grid-template-columns: 1fr; gap: 24px; }
+  .hero-anatomy { display: none; }
+  .editorial-section { padding: 80px 24px; }
+  .split-block { grid-template-columns: 1fr; }
+  .split-block .text-col { padding: 0 0 40px; border-right: none; border-bottom: 1px solid var(--rule); }
+  .split-block .visual-col { padding: 40px 0 0; }
+  .full-bleed-teal { padding: 80px 24px; }
+  .teal-grid { grid-template-columns: 1fr; }
+  .anatomy-layout { grid-template-columns: 1fr; }
+  .anatomy-visual { position: static; }
+  .knowledge-header { grid-template-columns: 1fr; gap: 24px; }
+  .k-strip { grid-template-columns: 1fr 1fr; }
+  .k-category, .k-bar { display: none; }
+  footer { grid-template-columns: 1fr; text-align: center; }
+  .footer-right { text-align: center; }
+  .section-number { font-size: 100px; }
+  .cta-section { padding: 100px 24px; }
+}
+</style>
+</head>
+<body>
+
+<div class="cursor-glow" id="cursorGlow"></div>
+
+<nav>
+  <a href="zolentix2.html" style="text-decoration:none;display:flex;align-items:center;gap:8px;color:#fff;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.1em;text-transform:uppercase;opacity:0.5;transition:opacity 0.3s" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.5'">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>Zolentix
+  </a>
+  <div class="logo">ClinReason <span>AI</span></div>
+  <ul class="nav-links">
+    <li><a href="#diagnosis">Diagnosis</a></li>
+    <li><a href="#anatomy">Systems</a></li>
+    <li><a href="#drugs">Interactions</a></li>
+    <li><a href="#pipeline">Engine</a></li>
+    <li><a href="#cta">Access</a></li>
+  </ul>
+</nav>
+
+<canvas id="moleculeCanvas" style="position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0;opacity:0.07"></canvas>
+
+<section class="hero" style="position:relative;z-index:2">
+  <div class="hero-anatomy" id="heroAnatomy">
+    <svg viewBox="0 0 300 500">
+      <path d="M150 30 C150 30 180 50 180 80 C180 100 170 110 170 130 L200 180 L230 240 L210 320 L200 400 L190 470 M150 30 C150 30 120 50 120 80 C120 100 130 110 130 130 L100 180 L70 240 L90 320 L100 400 L110 470 M130 130 L170 130 M150 130 L150 240 M100 180 L60 260 L50 310 M200 180 L240 260 L250 310"/>
+      <path d="M120 80 C120 60 130 40 150 35 C170 40 180 60 180 80 C180 95 165 110 150 110 C135 110 120 95 120 80Z"/>
+      <path d="M125 155 C125 145 135 140 150 140 C165 140 175 145 175 155 L175 195 C175 215 165 230 150 235 C135 230 125 215 125 195Z"/>
+    </svg>
+  </div>
+  <div class="hero-eyebrow">Clinical Intelligence Platform</div>
+  <h1 class="hero-title reveal">Where <span class="italic-word">medicine</span><br>meets <span class="outline-word">machine</span><br>reasoning</h1>
+  <div class="hero-bottom reveal">
+    <p class="hero-desc">AI-driven diagnostic engine that processes symptoms, lab results, and medical history to surface differential diagnoses in real time.</p>
+    <div class="hero-stat">
+      <div class="number" data-count="12847">0</div>
+      <div class="label">Conditions Mapped</div>
+    </div>
+    <div class="hero-cta-area">
+      <a href="#cta" class="hero-cta">
+        <span>Request Early Access</span>
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+    </div>
+  </div>
+</section>
+
+<div class="marquee-strip">
+  <div class="marquee-track">
+    <span class="marquee-item"><span class="dot"></span>Differential Diagnosis</span>
+    <span class="marquee-item"><span class="dot"></span>Drug Interaction Analysis</span>
+    <span class="marquee-item"><span class="dot"></span>Body Systems Mapping</span>
+    <span class="marquee-item"><span class="dot"></span>Clinical Evidence Scoring</span>
+    <span class="marquee-item"><span class="dot"></span>Patient History Parsing</span>
+    <span class="marquee-item"><span class="dot"></span>Lab Result Interpretation</span>
+    <span class="marquee-item"><span class="dot"></span>Treatment Recommendations</span>
+    <span class="marquee-item"><span class="dot"></span>Multi-system Correlation</span>
+    <span class="marquee-item"><span class="dot"></span>Differential Diagnosis</span>
+    <span class="marquee-item"><span class="dot"></span>Drug Interaction Analysis</span>
+    <span class="marquee-item"><span class="dot"></span>Body Systems Mapping</span>
+    <span class="marquee-item"><span class="dot"></span>Clinical Evidence Scoring</span>
+    <span class="marquee-item"><span class="dot"></span>Patient History Parsing</span>
+    <span class="marquee-item"><span class="dot"></span>Lab Result Interpretation</span>
+    <span class="marquee-item"><span class="dot"></span>Treatment Recommendations</span>
+    <span class="marquee-item"><span class="dot"></span>Multi-system Correlation</span>
+  </div>
+</div>
+
+<section class="editorial-section" id="diagnosis">
+  <div class="section-label">01 — Diagnostic Engine</div>
+  <div class="section-number">01</div>
+  <div class="split-block reveal">
+    <div class="text-col">
+      <h2>Symptoms in,<br><em>diagnoses</em> out</h2>
+      <p class="body-text">ClinReason ingests patient-reported symptoms, clinical observations, and lab data through a structured reasoning pipeline. The engine cross-references against 12,000+ conditions, weighing probability by prevalence, symptom specificity, and patient demographics.</p>
+      <p class="body-text">Unlike keyword-matching tools, ClinReason understands clinical context — distinguishing chest pain from cardiac origin versus musculoskeletal, based on associated findings and patient profile.</p>
+      <a href="#cta" class="hero-cta"><span>See it work</span><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    </div>
+    <div class="visual-col">
+      <div class="diag-mockup">
+        <div class="diag-header">
+          <div class="title">Diagnostic Engine v3.2</div>
+          <div class="status">Processing</div>
+        </div>
+        <div class="diag-symptom"><span class="sym-name">Acute chest pain, left-sided</span><span class="sym-score">0.92</span></div>
+        <div class="diag-symptom"><span class="sym-name">Elevated troponin I</span><span class="sym-score">0.88</span></div>
+        <div class="diag-symptom"><span class="sym-name">ST-segment depression V4-V6</span><span class="sym-score">0.95</span></div>
+        <div class="diag-result">
+          <div class="res-label">Primary Differential</div>
+          <div class="res-value">Acute Coronary Syndrome</div>
+          <div class="res-conf">Confidence: 94.2% — NSTEMI subtype</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="full-bleed-teal">
+  <div class="section-label" style="color: rgba(255,255,255,0.3);">02 — Core Capabilities</div>
+  <div class="teal-grid reveal">
+    <div class="teal-card">
+      <div class="card-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="card-num">01</div>
+      <h3>Multi-layer Reasoning</h3>
+      <p>Bayesian probability combined with clinical decision trees. Each symptom updates the diagnostic probability in real time across all candidate conditions.</p>
+    </div>
+    <div class="teal-card">
+      <div class="card-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.5"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+      <div class="card-num">02</div>
+      <h3>Body Systems View</h3>
+      <p>Interactive 3D anatomy maps symptoms to affected organ systems. Visualize disease progression and cross-system interactions at a glance.</p>
+    </div>
+    <div class="teal-card">
+      <div class="card-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M9 3H5a2 2 0 00-2 2v4m6-6h10a2 2 0 012 2v4M9 3v18m0 0h10a2 2 0 002-2v-4M9 21H5a2 2 0 01-2-2v-4m0-6v6m18-6v6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="card-num">03</div>
+      <h3>Drug Interaction Matrix</h3>
+      <p>Real-time cross-referencing of prescribed medications against interaction databases. Severity-graded alerts with clinical recommendations.</p>
+    </div>
+    <div class="teal-card">
+      <div class="card-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="card-num">04</div>
+      <h3>Evidence Synthesis</h3>
+      <p>Automated literature review pulling from PubMed, UpToDate, and institutional protocols to support each diagnostic recommendation with citations.</p>
+    </div>
+    <div class="teal-card">
+      <div class="card-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M22 12h-4l-3 9L9 3l-3 9H2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="card-num">05</div>
+      <h3>Vitals Integration</h3>
+      <p>Continuous monitoring feeds directly into the reasoning engine. Trending vital signs trigger automatic differential re-evaluation and alert escalation.</p>
+    </div>
+    <div class="teal-card">
+      <div class="card-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9" cy="7" r="4" stroke="currentColor" stroke-width="1.5"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="card-num">06</div>
+      <h3>Team Collaboration</h3>
+      <p>Shared diagnostic workspaces for multidisciplinary teams. Comment, annotate, and build consensus on complex cases with real-time synchronization.</p>
+    </div>
+  </div>
+</section>
+
+<section class="anatomy-section" id="anatomy">
+  <div class="section-label">03 — Body Systems Intelligence</div>
+  <div class="section-number">03</div>
+  <div class="anatomy-layout">
+    <div class="anatomy-text-blocks">
+      <div class="anat-block">
+        <div class="block-tag">Neurological</div>
+        <h3>Cranial to <em>peripheral</em>, mapped</h3>
+        <p>The nervous system module tracks 240+ neurological conditions, correlating presentation patterns with anatomical localization. From stroke lateralization to peripheral neuropathy distribution.</p>
+        <div class="metric-row"><div class="metric"><span class="m-val">240</span><span class="m-label">Conditions</span></div><div class="metric"><span class="m-val">89%</span><span class="m-label">Accuracy</span></div></div>
+      </div>
+      <div class="anat-block">
+        <div class="block-tag">Cardiovascular</div>
+        <h3>Every beat, <em>every</em> rhythm</h3>
+        <p>Integrates ECG interpretation, troponin trending, and hemodynamic parameters. Distinguishes between 180+ cardiac conditions with real-time risk stratification.</p>
+        <div class="metric-row"><div class="metric"><span class="m-val">180</span><span class="m-label">Conditions</span></div><div class="metric"><span class="m-val">94%</span><span class="m-label">Accuracy</span></div></div>
+      </div>
+      <div class="anat-block">
+        <div class="block-tag">Gastrointestinal</div>
+        <h3>Beyond the <em>surface</em></h3>
+        <p>Abdominal pain differential engine considers location, radiation, timing, and associated symptoms across hepatic, pancreatic, biliary, and intestinal pathology.</p>
+        <div class="metric-row"><div class="metric"><span class="m-val">320</span><span class="m-label">Conditions</span></div><div class="metric"><span class="m-val">91%</span><span class="m-label">Accuracy</span></div></div>
+      </div>
+      <div class="anat-block">
+        <div class="block-tag">Musculoskeletal</div>
+        <h3>Structure meets <em>function</em></h3>
+        <p>Joint-by-joint analysis with inflammatory marker integration. Differentiates between 550+ orthopedic and rheumatologic conditions using examination findings and imaging correlation.</p>
+        <div class="metric-row"><div class="metric"><span class="m-val">552</span><span class="m-label">Conditions</span></div><div class="metric"><span class="m-val">87%</span><span class="m-label">Accuracy</span></div></div>
+      </div>
+    </div>
+    <div class="anatomy-visual">
+      <div class="body-svg-container">
+        <div class="pulse-ring head"></div>
+        <div class="pulse-ring chest"></div>
+        <div class="pulse-ring gut"></div>
+        <div class="pulse-ring knee"></div>
+        <div class="system-tags">
+          <span class="sys-tag t1">Neurological</span>
+          <span class="sys-tag t2">Cardiac</span>
+          <span class="sys-tag t3">GI System</span>
+          <span class="sys-tag t4">MSK</span>
+        </div>
+        <svg class="body-outline" viewBox="0 0 200 400">
+          <ellipse cx="100" cy="40" rx="28" ry="34" fill="none" stroke="var(--ink)" stroke-width="1" opacity="0.15"/>
+          <path d="M100 74 L100 200 M72 100 L40 170 L30 220 M128 100 L160 170 L170 220 M85 200 L70 300 L65 380 M115 200 L130 300 L135 380" fill="none" stroke="var(--ink)" stroke-width="1" opacity="0.15"/>
+          <ellipse cx="100" cy="140" rx="40" ry="50" fill="none" stroke="var(--ink)" stroke-width="0.5" opacity="0.08" stroke-dasharray="4 4"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="drug-section" id="drugs">
+  <div class="section-label">04 — Drug Interactions</div>
+  <div class="drug-table-wrap reveal">
+    <div class="drug-table-header">
+      <h3>Interaction Scanner</h3>
+      <div class="live-badge">Real-time Monitoring</div>
+    </div>
+    <table class="drug-table">
+      <thead><tr><th>Drug A</th><th>Drug B</th><th>Interaction</th><th>Severity</th><th>Action</th></tr></thead>
+      <tbody>
+        <tr><td><span class="drug-name">Warfarin</span><br><span class="drug-class">Anticoagulant</span></td><td><span class="drug-name">Aspirin</span><br><span class="drug-class">NSAID</span></td><td>Increased bleeding risk via dual anticoagulation</td><td><span class="severity-badge critical">Critical</span></td><td>Monitor INR closely</td></tr>
+        <tr><td><span class="drug-name">Metformin</span><br><span class="drug-class">Biguanide</span></td><td><span class="drug-name">Contrast Dye</span><br><span class="drug-class">Diagnostic</span></td><td>Risk of lactic acidosis with renal impairment</td><td><span class="severity-badge critical">Critical</span></td><td>Hold 48h pre/post</td></tr>
+        <tr><td><span class="drug-name">Lisinopril</span><br><span class="drug-class">ACE Inhibitor</span></td><td><span class="drug-name">Spironolactone</span><br><span class="drug-class">K-sparing</span></td><td>Hyperkalemia risk via dual RAAS blockade</td><td><span class="severity-badge moderate">Moderate</span></td><td>Monitor potassium</td></tr>
+        <tr><td><span class="drug-name">Amiodarone</span><br><span class="drug-class">Antiarrhythmic</span></td><td><span class="drug-name">Simvastatin</span><br><span class="drug-class">Statin</span></td><td>CYP3A4 inhibition increases statin levels</td><td><span class="severity-badge moderate">Moderate</span></td><td>Limit statin dose</td></tr>
+        <tr><td><span class="drug-name">Omeprazole</span><br><span class="drug-class">PPI</span></td><td><span class="drug-name">Clopidogrel</span><br><span class="drug-class">Antiplatelet</span></td><td>Reduced antiplatelet effect via CYP2C19</td><td><span class="severity-badge low">Low</span></td><td>Consider alt PPI</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="knowledge-section">
+  <div class="knowledge-header reveal">
+    <h2>The <em>knowledge</em><br>behind the engine</h2>
+    <p>ClinReason's reasoning is built on a continuously updated medical knowledge graph, curated by practicing clinicians and validated against peer-reviewed literature.</p>
+  </div>
+  <div class="knowledge-strips">
+    <div class="k-strip reveal"><div class="k-category">Cardiology</div><div class="k-title">Cardiovascular Conditions</div><div class="k-count">1,842</div><div class="k-bar"><div class="k-bar-track"><div class="k-bar-fill" data-width="92"></div></div></div></div>
+    <div class="k-strip reveal"><div class="k-category">Neurology</div><div class="k-title">Neurological Pathways</div><div class="k-count">1,240</div><div class="k-bar"><div class="k-bar-track"><div class="k-bar-fill" data-width="78"></div></div></div></div>
+    <div class="k-strip reveal"><div class="k-category">Oncology</div><div class="k-title">Oncological Protocols</div><div class="k-count">2,100</div><div class="k-bar"><div class="k-bar-track"><div class="k-bar-fill" data-width="85"></div></div></div></div>
+    <div class="k-strip reveal"><div class="k-category">Pulmonary</div><div class="k-title">Respiratory Conditions</div><div class="k-count">960</div><div class="k-bar"><div class="k-bar-track"><div class="k-bar-fill" data-width="65"></div></div></div></div>
+    <div class="k-strip reveal"><div class="k-category">Endocrine</div><div class="k-title">Metabolic & Hormonal</div><div class="k-count">780</div><div class="k-bar"><div class="k-bar-track"><div class="k-bar-fill" data-width="58"></div></div></div></div>
+    <div class="k-strip reveal"><div class="k-category">Pharma</div><div class="k-title">Drug Interactions Database</div><div class="k-count">8,400</div><div class="k-bar"><div class="k-bar-track"><div class="k-bar-fill" data-width="98"></div></div></div></div>
+  </div>
+</section>
+
+<section class="pipeline-section" id="pipeline">
+  <div class="section-label">05 — Engine Pipeline</div>
+  <div class="pipeline-layout">
+    <div class="pipeline-header reveal"><h2>From intake to <em>insight</em></h2></div>
+    <div class="pipeline-steps">
+      <div class="p-step"><div class="p-step-dot">1</div><div class="p-step-content"><h4>Symptom Ingestion</h4><p>Natural language processing extracts structured clinical data from patient intake forms, physician notes, and verbal descriptions.</p><span class="step-tag">NLP Engine</span></div></div>
+      <div class="p-step"><div class="p-step-dot">2</div><div class="p-step-content"><h4>Context Assembly</h4><p>Patient demographics, medical history, current medications, allergies, and family history compiled into a clinical context profile.</p><span class="step-tag">Profile Builder</span></div></div>
+      <div class="p-step"><div class="p-step-dot">3</div><div class="p-step-content"><h4>Differential Generation</h4><p>Bayesian reasoning engine generates an ordered list of differential diagnoses, each scored by probability and supported by matching clinical evidence.</p><span class="step-tag">Bayesian Core</span></div></div>
+      <div class="p-step"><div class="p-step-dot">4</div><div class="p-step-content"><h4>Validation & Refinement</h4><p>Results cross-validated against clinical guidelines, red-flag criteria, and evidence-based protocols. Additional tests suggested to narrow the differential.</p><span class="step-tag">Evidence Layer</span></div></div>
+      <div class="p-step"><div class="p-step-dot">5</div><div class="p-step-content"><h4>Clinical Output</h4><p>Structured diagnostic report with ranked differentials, supporting evidence, recommended workup, drug interaction alerts, and treatment pathways.</p><span class="step-tag">Report Generator</span></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="trust-section">
+  <div class="trust-row reveal">
+    <div class="trust-label">Trusted by</div>
+    <div class="trust-logos">
+      <span class="trust-logo">Johns Hopkins</span>
+      <span class="trust-logo">Mayo Clinic</span>
+      <span class="trust-logo">Cleveland Clinic</span>
+      <span class="trust-logo">Mount Sinai</span>
+      <span class="trust-logo">Mass General</span>
+    </div>
+  </div>
+</section>
+
+<!-- AI & Multilingual Technology -->
+<section class="editorial-section" style="border-top:1px solid var(--rule)">
+  <div class="section-label">06 — Intelligence Layer</div>
+  <div class="section-number" style="right:48px">06</div>
+  <div class="split-block reveal">
+    <div class="text-col">
+      <h2>Powered by<br><em>Gemini AI</em></h2>
+      <p class="body-text">ClinReason integrates Google's Gemini AI for advanced natural language understanding, enabling multilingual symptom intake in 8+ languages including English, French, Kinyarwanda, Swahili, Spanish, Portuguese, Arabic, and Mandarin.</p>
+      <p class="body-text">The AI pipeline processes unstructured clinical notes, extracts ICD-10 codes, maps symptoms to SNOMED CT terminology, and generates probability-weighted differentials — all in under 2 seconds.</p>
+      <div class="metric-row">
+        <div class="metric"><span class="m-val">8+</span><span class="m-label">Languages</span></div>
+        <div class="metric"><span class="m-val">&lt;2s</span><span class="m-label">Response time</span></div>
+        <div class="metric"><span class="m-val">12K+</span><span class="m-label">ICD-10 Codes</span></div>
+      </div>
+    </div>
+    <div class="visual-col">
+      <div style="width:100%;max-width:420px;display:flex;flex-direction:column;gap:12px">
+        <div style="background:var(--ink);border-radius:12px;padding:24px;font-family:'JetBrains Mono',monospace;font-size:12px;color:rgba(255,255,255,0.6);line-height:1.8">
+          <div style="color:rgba(255,255,255,0.3);font-size:10px;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:16px">Gemini AI Pipeline</div>
+          <div><span style="color:#4ADE80">Input</span>  → "Umurwayi afite ububabare bw'igituza"</div>
+          <div><span style="color:#F59E0B">NLP</span>    → Kinyarwanda → symptom_extraction</div>
+          <div><span style="color:#818CF8">Map</span>    → SNOMED: 29857009 (Chest pain)</div>
+          <div><span style="color:var(--teal-light)">Score</span>  → ACS 0.72, PE 0.18, MSK 0.08</div>
+          <div><span style="color:#F87171">Alert</span>  → Red flag: acute onset + risk factors</div>
+          <div style="margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,0.08);color:#4ADE80">✓ Differential generated in 1.4s</div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">
+          <div style="background:#fff;border:1px solid var(--rule);border-radius:8px;padding:12px 8px;text-align:center;font-size:10px;font-family:'JetBrains Mono',monospace;color:var(--warm-gray)">EN<div style="font-size:8px;margin-top:4px">English</div></div>
+          <div style="background:#fff;border:1px solid var(--rule);border-radius:8px;padding:12px 8px;text-align:center;font-size:10px;font-family:'JetBrains Mono',monospace;color:var(--warm-gray)">FR<div style="font-size:8px;margin-top:4px">Français</div></div>
+          <div style="background:#fff;border:1px solid var(--rule);border-radius:8px;padding:12px 8px;text-align:center;font-size:10px;font-family:'JetBrains Mono',monospace;color:var(--teal);border-color:var(--teal)">RW<div style="font-size:8px;margin-top:4px">Ikinyarwanda</div></div>
+          <div style="background:#fff;border:1px solid var(--rule);border-radius:8px;padding:12px 8px;text-align:center;font-size:10px;font-family:'JetBrains Mono',monospace;color:var(--warm-gray)">SW<div style="font-size:8px;margin-top:4px">Kiswahili</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="cta-section" id="cta">
+  <h2 class="reveal">Better diagnoses,<br><em>faster</em></h2>
+  <p class="cta-desc reveal">Join the clinicians using ClinReason to reduce diagnostic error and improve patient outcomes. Currently in private beta.</p>
+  <a href="#" class="cta-btn reveal"><span>Request Early Access</span><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+</section>
+
+<footer>
+  <div class="footer-brand">ClinReason<span>Clinical Intelligence Platform</span></div>
+  <div class="footer-center"><a href="#">Documentation</a><a href="#">Research</a><a href="#">Compliance</a><a href="#">Contact</a></div>
+  <div class="footer-right">Built with Next.js, TypeScript, Prisma<br>&copy; 2026 ClinReason. HIPAA Compliant.</div>
+</footer>
+
+<script>
+const glow = document.getElementById('cursorGlow');
+document.addEventListener('mousemove', e => { glow.style.left = e.clientX + 'px'; glow.style.top = e.clientY + 'px'; });
+
+const reveals = document.querySelectorAll('.reveal, .anat-block, .p-step');
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('visible'); });
+}, { threshold: 0.15, rootMargin: '0px 0px -50px 0px' });
+reveals.forEach(el => observer.observe(el));
+
+function animateCounter(el, target) {
+  const duration = 2000, start = performance.now();
+  function update(now) {
+    const t = Math.min((now - start) / duration, 1);
+    el.textContent = Math.floor((1 - Math.pow(1 - t, 4)) * target).toLocaleString();
+    if (t < 1) requestAnimationFrame(update);
+  }
+  requestAnimationFrame(update);
+}
+
+const counterObs = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) { animateCounter(entry.target, parseInt(entry.target.dataset.count)); counterObs.unobserve(entry.target); }
+  });
+}, { threshold: 0.5 });
+document.querySelectorAll('[data-count]').forEach(el => counterObs.observe(el));
+
+const barObs = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) { const f = entry.target.querySelector('.k-bar-fill'); if (f) f.style.width = f.dataset.width + '%'; }
+  });
+}, { threshold: 0.3 });
+document.querySelectorAll('.k-strip').forEach(el => barObs.observe(el));
+
+window.addEventListener('scroll', () => {
+  const a = document.getElementById('heroAnatomy');
+  if (a) { a.style.transform = `translateY(calc(-50% + ${window.scrollY * 0.15}px))`; a.style.opacity = Math.max(0, 0.08 - window.scrollY * 0.0001); }
+});
+
+const mockup = document.querySelector('.diag-mockup');
+if (mockup) {
+  mockup.addEventListener('mousemove', e => {
+    const r = mockup.getBoundingClientRect();
+    const x = (e.clientX - r.left - r.width / 2) / r.width;
+    const y = (e.clientY - r.top - r.height / 2) / r.height;
+    mockup.style.transform = `rotate(${-2 + x * 4}deg) perspective(600px) rotateX(${-y * 8}deg) rotateY(${x * 8}deg)`;
+  });
+  mockup.addEventListener('mouseleave', () => { mockup.style.transform = 'rotate(-2deg)'; });
+}
+
+document.querySelectorAll('nav a[href^="#"]').forEach(a => {
+  a.addEventListener('click', e => { e.preventDefault(); document.querySelector(a.getAttribute('href'))?.scrollIntoView({ behavior: 'smooth' }); });
+});
+
+// 3D Molecular Canvas
+const mc=document.getElementById('moleculeCanvas');
+if(mc){
+  const mctx=mc.getContext('2d');
+  function resizeMC(){mc.width=innerWidth*2;mc.height=innerHeight*2;mc.style.width=innerWidth+'px';mc.style.height=innerHeight+'px';mctx.setTransform(2,0,0,2,0,0)}
+  resizeMC();window.addEventListener('resize',resizeMC);
+  const nodes=[];const bonds=[];const N=40;
+  for(let i=0;i<N;i++){nodes.push({x:(Math.random()-0.5)*600,y:(Math.random()-0.5)*600,z:(Math.random()-0.5)*600,r:2+Math.random()*3})}
+  for(let i=0;i<N;i++){for(let j=i+1;j<N;j++){const dx=nodes[i].x-nodes[j].x,dy=nodes[i].y-nodes[j].y,dz=nodes[i].z-nodes[j].z;if(Math.sqrt(dx*dx+dy*dy+dz*dz)<200)bonds.push([i,j])}}
+  let angle=0;
+  function drawMol(){
+    mctx.clearRect(0,0,mc.width/2,mc.height/2);
+    const cx=innerWidth/2,cy=innerHeight/2;
+    angle+=0.003;
+    const cosA=Math.cos(angle),sinA=Math.sin(angle);
+    const cosB=Math.cos(angle*0.7),sinB=Math.sin(angle*0.7);
+    const proj=nodes.map(n=>{
+      let x=n.x*cosA-n.z*sinA;let z=n.x*sinA+n.z*cosA;
+      let y=n.y*cosB-z*sinB;z=n.y*sinB+z*cosB;
+      const sc=800/(800+z);
+      return{x:cx+x*sc,y:cy+y*sc,z,sc,r:n.r*sc}
+    });
+    bonds.forEach(([a,b])=>{
+      const pa=proj[a],pb=proj[b];
+      const alpha=Math.max(0,Math.min(0.4,(pa.sc+pb.sc-1.2)*0.5));
+      mctx.beginPath();mctx.moveTo(pa.x,pa.y);mctx.lineTo(pb.x,pb.y);
+      mctx.strokeStyle=`rgba(26,86,83,${alpha})`;mctx.lineWidth=0.8;mctx.stroke();
+    });
+    proj.forEach(p=>{
+      const alpha=Math.max(0,Math.min(0.6,(p.sc-0.6)*1.2));
+      mctx.beginPath();mctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+      mctx.fillStyle=`rgba(26,86,83,${alpha})`;mctx.fill();
+    });
+    requestAnimationFrame(drawMol);
+  }
+  drawMol();
+}
+</script>
+</body>
+</html>

@@ -1,3 +1,4 @@
+export const dynamic = 'force-dynamic'
 import { NextRequest, NextResponse } from 'next/server';
 import { localiseReport } from '@/lib/ai/localise';
 import type { ClinReport, Lang } from '@/lib/types';
